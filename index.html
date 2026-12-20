@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="完全离线的个人体重与生活习惯记录">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <script>
+    (() => {
+      const storageKey = 'wenbu.theme';
+      const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      let preference = 'system';
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved === 'light' || saved === 'dark') preference = saved;
+      } catch {}
+
+      function applyTheme() {
+        const dark = preference === 'dark' || (preference === 'system' && systemTheme.matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        themeColor.content = dark ? '#151b18' : '#f7f6f2';
+      }
+
+      applyTheme();
+      systemTheme.addEventListener('change', applyTheme);
+      document.addEventListener('DOMContentLoaded', () => {
+        const select = document.getElementById('theme-select');
+        select.value = preference;
+        select.addEventListener('change', () => {
+          preference = select.value;
+          try { localStorage.setItem(storageKey, preference); } catch {}
+          applyTheme();
+        });
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <title>稳步 · 给变化一点时间</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="稳步首页"><span class="brand-mark">稳</span><span>稳步<span class="brand-dot">.</span></span></a>
+      <div class="top-actions">
+        <span class="offline-pill"><i></i> 本地模式</span>
+        <select id="theme-select" aria-label="显示外观">
+          <option value="system">跟随系统</option>
+          <option value="light">浅色模式</option>
+          <option value="dark">夜间模式</option>
+        </select>
+        <button class="icon-button avatar-button" data-action="open-profile" aria-label="个人设置">我</button>
+      </div>
+    </header>
+
+    <main id="screen" aria-live="polite"></main>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" data-tab="home"><span class="nav-glyph">⌂</span><span>今天</span></button>
+      <button class="nav-item" data-tab="trends"><span class="nav-glyph">↗</span><span>趋势</span></button>
+      <button class="add-button" data-action="quick-add" aria-label="记录今天"><span>＋</span></button>
+      <button class="nav-item" data-tab="records"><span class="nav-glyph">▤</span><span>记录</span></button>
+      <button class="nav-item" data-tab="insights"><span class="nav-glyph">✳</span><span>洞察</span></button>
+    </nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <input id="import-file" type="file" accept="application/json,.json" hidden>
+  <script src="app.js"></script>
+</body>
+</html>

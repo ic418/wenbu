@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "稳步 · 离线减脂记录",
+  "short_name": "稳步",
+  "description": "给变化一点时间。完全离线的体重、饮食和习惯记录。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f6f2",
+  "theme_color": "#f7f6f2",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
