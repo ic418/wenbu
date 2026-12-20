@@ -421,8 +421,85 @@
   document.getElementById('import-file').addEventListener('change', event => importBackup(event.target.files?.[0]));
   window.addEventListener('storage', event => { if (event.key === STORAGE_KEY && !nativeBridge) { try { state = normalizeState(JSON.parse(event.newValue || '{}')); render(); } catch { showToast('另一窗口的记录格式无法读取'); } } });
 
+  function setupUpdates() {
+    const workers = navigator.serviceWorker;
+    const notice = document.getElementById('pwa-update');
+    const button = notice.querySelector('button');
+    const status = notice.querySelector('[role="status"]');
+    const modal = document.getElementById('modal-root');
+    let registration;
+    let controller = workers.controller;
+    let activated = false;
+    let accepted = false;
+    let lastCheck = -Infinity;
+
+    function syncNotice() {
+      const editing = modal.hasChildNodes();
+      if (activated && accepted && !editing) {
+        location.reload();
+        return;
+      }
+      notice.hidden = editing || !(registration?.waiting || activated || accepted);
+      button.disabled = accepted;
+      status.textContent = accepted ? '正在切换到新版…' : '新版已下载，可以更新。';
+    }
+
+    async function checkForUpdate() {
+      if (!registration || !navigator.onLine || document.hidden ||
+        Date.now() - lastCheck < 60_000) return;
+      lastCheck = Date.now();
+      try { await registration.update(); } catch {}
+      syncNotice();
+    }
+
+    workers.addEventListener('controllerchange', () => {
+      if (controller && workers.controller !== controller) activated = true;
+      controller = workers.controller;
+      syncNotice();
+    });
+    new MutationObserver(syncNotice).observe(modal, { childList: true });
+
+    button.addEventListener('click', () => {
+      if (modal.hasChildNodes()) return;
+      if (activated) {
+        location.reload();
+        return;
+      }
+      const waiting = registration?.waiting;
+      if (!waiting) return;
+      accepted = true;
+      syncNotice();
+      waiting.postMessage('ACTIVATE_UPDATE');
+      setTimeout(() => {
+        if (!activated) {
+          accepted = false;
+          syncNotice();
+        }
+      }, 10_000);
+    });
+
+    workers.register('./sw.js', { updateViaCache: 'none' }).then(result => {
+      registration = result;
+      function watchInstallation() {
+        registration.installing?.addEventListener('statechange', syncNotice);
+        syncNotice();
+      }
+      registration.addEventListener('updatefound', watchInstallation);
+      watchInstallation();
+      checkForUpdate();
+    }).catch(() => {});
+
+    window.addEventListener('focus', checkForUpdate);
+    window.addEventListener('pageshow', checkForUpdate);
+    document.addEventListener('visibilitychange', checkForUpdate);
+    window.addEventListener('online', () => {
+      lastCheck = -Infinity;
+      checkForUpdate();
+    });
+  }
+
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    window.addEventListener('load', setupUpdates);
   }
   render();
 })();

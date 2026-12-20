@@ -58,3 +58,6 @@
 [data-theme="dark"] .chart-wrap line { stroke: var(--line); }
 [data-theme="dark"] .chart-wrap text { fill: var(--muted); }
 [data-theme="dark"] .chart-wrap path[fill="none"] { stroke: #b7d483; }
+
+#pwa-update { margin: 0 20px 8px; }
+#pwa-update button { margin-left: 8px; }
