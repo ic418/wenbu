@@ -2,6 +2,15 @@
   'use strict';
 
   const STORAGE_KEY = 'wenbu.local.v1';
+  const FONT_SIZE_KEY = 'wenbu.fontSize';
+  const fontSizes = { small: '较小', normal: '标准', large: '较大', extraLarge: '特大' };
+  let fontSize = 'normal';
+  try {
+    const saved = localStorage.getItem(FONT_SIZE_KEY);
+    if (Object.hasOwn(fontSizes, saved)) fontSize = saved;
+  } catch {}
+  document.documentElement.dataset.fontSize = fontSize;
+
   const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const dateLabel = (value, compact = false) => {
     if (!value) return '';
@@ -162,7 +171,7 @@
     const guideLines = [0, 1, 2].map(index => {
       const guideY = padding.top + index * (height - padding.top - padding.bottom) / 2;
       const guideValue = maxValue - index * valueRange / 2;
-      return `<line x1="${padding.left}" y1="${guideY}" x2="${width - padding.right}" y2="${guideY}" stroke="#eeeee8" stroke-width="1"/><text x="${padding.left - 7}" y="${guideY + 3}" fill="#999b91" font-size="9" text-anchor="end">${guideValue.toFixed(1)}</text>`;
+      return `<line x1="${padding.left}" y1="${guideY}" x2="${width - padding.right}" y2="${guideY}" stroke="#eeeee8" stroke-width="1"/><text x="${padding.left - 7}" y="${guideY + 3}" fill="#999b91" font-size=".5625rem" text-anchor="end">${guideValue.toFixed(1)}</text>`;
     }).join('');
     const dots = entries.map((item, index) => `<circle cx="${x(index)}" cy="${y(Number(item.weight))}" r="4" fill="#d4ee6c" stroke="#172c26" stroke-width="2"><title>${dateLabel(item.date, true)} · ${Number(item.weight).toFixed(1)} kg</title></circle>`).join('');
     const area = entries.length > 1 ? `${line} L ${x(entries.length - 1)} ${height - padding.bottom} L ${x(0)} ${height - padding.bottom} Z` : '';
@@ -181,7 +190,7 @@
       <section class="chart-card surface-card"><div class="chart-heading"><div><strong>体重走势</strong><small>每天同一时段称重，更容易做出比较</small></div><select class="chart-range" id="chart-period" aria-label="选择趋势时间范围"><option value="7" ${chartPeriod === 7 ? 'selected' : ''}>7 天</option><option value="30" ${chartPeriod === 30 ? 'selected' : ''}>30 天</option><option value="90" ${chartPeriod === 90 ? 'selected' : ''}>90 天</option></select></div><div class="chart-wrap">${recent.length ? renderChart() : emptyState('这里会慢慢画出你的曲线', '留下一条体重记录，就能开始看趋势。')}</div><div class="chart-labels"><span>${recent.length ? dateLabel(recent[0].date, true) : `最近 ${chartPeriod} 天`}</span><span>${recent.length > 1 ? `${recent.length} 次测量` : '每周几次就够了'}</span><span>${recent.length ? dateLabel(recent.at(-1).date, true) : '今天'}</span></div></section>
       <div class="mini-summary"><div class="mini-kpi"><span>区间变化</span><strong>${change === null ? '—' : `${change > 0 ? '+' : ''}${change.toFixed(1)} <small>kg</small>`}</strong></div><div class="mini-kpi"><span>${daysBetween ? `跨度 ${daysBetween} 天` : '间隔至少 7 天可分析'}</span><strong>${weekly === null ? '—' : `${weekly > 0 ? '+' : ''}${weekly.toFixed(2)} <small>kg / 周</small>`}</strong></div></div>
       <div class="section-head"><h2>腰围也值得看</h2><button class="text-button" data-action="open-entry" data-section="围度">记录围度 →</button></div>
-      <div class="chart-card surface-card"><div class="chart-heading"><div><strong>最近腰围</strong><small>每隔一两周测量即可</small></div><strong style="font-size:19px">${valueFromNewest('waist') ? `${Number(valueFromNewest('waist')).toFixed(1)} <small style="font-size:10px;color:var(--muted)">cm</small>` : '—'}</strong></div><div class="notice" style="margin:12px 0 0">体重受水分、饮食和生活节奏影响。多留意趋势，也关注衣服松紧与日常精力。</div></div>
+      <div class="chart-card surface-card"><div class="chart-heading"><div><strong>最近腰围</strong><small>每隔一两周测量即可</small></div><strong style="font-size:1.1875rem">${valueFromNewest('waist') ? `${Number(valueFromNewest('waist')).toFixed(1)} <small style="font-size:0.625rem;color:var(--muted)">cm</small>` : '—'}</strong></div><div class="notice" style="margin:12px 0 0">体重受水分、饮食和生活节奏影响。多留意趋势，也关注衣服松紧与日常精力。</div></div>
     </div>`;
     document.getElementById('chart-period').addEventListener('change', event => { chartPeriod = Number(event.target.value); renderTrends(); });
   }
@@ -190,7 +199,7 @@
     const entries = allEntries().slice().reverse();
     const entryCards = entries.length ? entries.map(entry => {
       const chips = [entry.weight !== undefined ? `⚖ ${Number(entry.weight).toFixed(1)} kg` : '', entry.waist !== undefined ? `↔ ${Number(entry.waist).toFixed(1)} cm` : '', entry.water !== undefined ? `◉ ${entry.water} ml` : '', entry.steps !== undefined ? `⌁ ${Number(entry.steps).toLocaleString('zh-CN')} 步` : '', entry.meals?.length ? `🍽 ${entry.meals.length} 项饮食记录` : ''].filter(Boolean);
-      return `<article class="record-day"><div class="record-date"><span>${dateLabel(entry.date)}</span><span>${entry.mood ? `${entry.mood} 心情` : ''}</span></div><div class="record-row">${chips.map(chip => `<span class="record-chip">${escapeHTML(chip)}</span>`).join('') || '<span style="font-size:10px;color:var(--muted)">留下一点生活痕迹</span>'}</div>${entry.note ? `<div class="record-note">${escapeHTML(entry.note)}</div>` : ''}<div class="record-actions"><button class="tiny-action" data-action="edit-entry" data-date="${entry.date}">编辑</button><button class="tiny-action delete" data-action="delete-entry" data-date="${entry.date}">删除</button></div></article>`;
+      return `<article class="record-day"><div class="record-date"><span>${dateLabel(entry.date)}</span><span>${entry.mood ? `${entry.mood} 心情` : ''}</span></div><div class="record-row">${chips.map(chip => `<span class="record-chip">${escapeHTML(chip)}</span>`).join('') || '<span style="font-size:0.625rem;color:var(--muted)">留下一点生活痕迹</span>'}</div>${entry.note ? `<div class="record-note">${escapeHTML(entry.note)}</div>` : ''}<div class="record-actions"><button class="tiny-action" data-action="edit-entry" data-date="${entry.date}">编辑</button><button class="tiny-action delete" data-action="delete-entry" data-date="${entry.date}">删除</button></div></article>`;
     }).join('') : emptyState('你的第一条记录还在等你', '记下一次称重、一杯水，或是一顿让你开心的饭。');
     document.getElementById('screen').innerHTML = `<div class="app-main">${pageHeader('认真记下自己的生活', '选择日期补记也可以，每天的状态值得被温柔看见。')}<button class="primary-button" data-action="open-entry" data-section="体重" style="margin:0 0 9px">＋　添加一条记录</button>${entryCards}</div>`;
   }
@@ -212,7 +221,7 @@
     else if (difference !== null && difference > 0.25) messages.push({ icon: '☁', title: '有起伏，也有机会了解原因', copy: '最近的读数有所上升，短期变化常常和盐分、水分、作息及生理周期有关。给自己多几天，再看整体方向。', tag: `14 日趋势 +${difference.toFixed(1)} kg` });
     messages.push({ icon: '🥛', title: '把习惯目标定成自己的样子', copy: averageWater ? `最近有饮水记录的日均约 ${(averageWater / 1000).toFixed(1)} L，其中 ${waterDays} 天达到了自己设定的参考目标。按口渴情况和个人需要调整即可。` : '记录几次饮水后，这里会根据你的实际节奏总结。每个人的饮水需求都不同。', tag: `${waterDays} / 7 日达成参考目标` });
     messages.push({ icon: '🍲', title: '吃得规律，比只看热量更长久', copy: meals.length ? `近 7 日记录了 ${meals.length} 餐。观察哪几餐让你吃得满足、有精神，尝试加一点蔬菜、优质蛋白和自己喜欢的食物。` : '补记三餐和饱腹感，了解自己的作息规律。可以只记食物大类，无需精确称重或追求每顿完美。', tag: `${meals.length} 餐已记录` });
-    document.getElementById('screen').innerHTML = `<div class="app-main">${pageHeader('从数据里找线索', '依据你真实留下的记录，和自己一起发现适合的节奏。')}<div class="mini-summary"><div class="mini-kpi"><span>这周的记录</span><strong>${seven.length}<small> 天有记录</small></strong></div><div class="mini-kpi"><span>累计体重测量</span><strong>${entries.length}<small> 次</small></strong></div></div>${messages.map(message => `<article class="insight-card surface-card"><div style="font-size:19px">${message.icon}</div><div class="insight-title">${message.title}</div><div class="insight-copy">${message.copy}</div><span class="insight-tag">${message.tag}</span></article>`).join('')}<div class="notice">此处的观察只用于日常记录，不用于诊断。若你有慢性疾病、孕期、进食困扰或不适合自行调整饮食，请先与专业医护人员沟通。</div></div>`;
+    document.getElementById('screen').innerHTML = `<div class="app-main">${pageHeader('从数据里找线索', '依据你真实留下的记录，和自己一起发现适合的节奏。')}<div class="mini-summary"><div class="mini-kpi"><span>这周的记录</span><strong>${seven.length}<small> 天有记录</small></strong></div><div class="mini-kpi"><span>累计体重测量</span><strong>${entries.length}<small> 次</small></strong></div></div>${messages.map(message => `<article class="insight-card surface-card"><div style="font-size:1.1875rem">${message.icon}</div><div class="insight-title">${message.title}</div><div class="insight-copy">${message.copy}</div><span class="insight-tag">${message.tag}</span></article>`).join('')}<div class="notice">此处的观察只用于日常记录，不用于诊断。若你有慢性疾病、孕期、进食困扰或不适合自行调整饮食，请先与专业医护人员沟通。</div></div>`;
   }
 
   function renderProfile() {
@@ -247,7 +256,12 @@
 
   function profileForm() {
     const profile = state.profile || {};
-    openModal('设定自己的目标', `<p class="page-subtitle" style="margin:7px 0 13px">根据你自己的生活设定参考，不与任何人比较。</p><form id="profile-form"><div class="form-grid"><div class="form-field"><label for="height">身高 · cm</label><input name="height" id="height" type="number" inputmode="decimal" min="100" max="250" step="0.1" placeholder="165" value="${profile.height || ''}" required></div><div class="form-field"><label for="start-weight">起始体重 · kg</label><input name="startWeight" id="start-weight" type="number" inputmode="decimal" min="30" max="400" step="0.1" placeholder="70" value="${profile.startWeight || ''}" required></div><div class="form-field"><label for="target-weight">希望达到 · kg</label><input name="targetWeight" id="target-weight" type="number" inputmode="decimal" min="30" max="400" step="0.1" placeholder="65" value="${profile.targetWeight || ''}" required></div><div class="form-field"><label for="water-goal">饮水参考 · ml</label><input name="waterGoal" id="water-goal" type="number" inputmode="numeric" min="300" max="6000" step="100" placeholder="1800" value="${profile.waterGoal || 1800}" required></div></div><div class="field-note">起始体重只用于比较进度，不会自动添加为今天的称重记录。</div><div class="field-note">目标是一个可以调整的方向。数字的健康解释受年龄、身体状况等因素影响。</div><button class="primary-button" type="submit">保存我的计划</button></form>`);
+    openModal('设定自己的目标', `<p class="page-subtitle" style="margin:7px 0 13px">根据你自己的生活设定参考，不与任何人比较。</p><div class="form-field"><label for="font-size-select">应用字号</label><select id="font-size-select">${Object.entries(fontSizes).map(([size, label]) => `<option value="${size}" ${size === fontSize ? 'selected' : ''}>${label}</option>`).join('')}</select></div><form id="profile-form"><div class="form-grid"><div class="form-field"><label for="height">身高 · cm</label><input name="height" id="height" type="number" inputmode="decimal" min="100" max="250" step="0.1" placeholder="165" value="${profile.height || ''}" required></div><div class="form-field"><label for="start-weight">起始体重 · kg</label><input name="startWeight" id="start-weight" type="number" inputmode="decimal" min="30" max="400" step="0.1" placeholder="70" value="${profile.startWeight || ''}" required></div><div class="form-field"><label for="target-weight">希望达到 · kg</label><input name="targetWeight" id="target-weight" type="number" inputmode="decimal" min="30" max="400" step="0.1" placeholder="65" value="${profile.targetWeight || ''}" required></div><div class="form-field"><label for="water-goal">饮水参考 · ml</label><input name="waterGoal" id="water-goal" type="number" inputmode="numeric" min="300" max="6000" step="100" placeholder="1800" value="${profile.waterGoal || 1800}" required></div></div><div class="field-note">起始体重只用于比较进度，不会自动添加为今天的称重记录。</div><div class="field-note">目标是一个可以调整的方向。数字的健康解释受年龄、身体状况等因素影响。</div><button class="primary-button" type="submit">保存我的计划</button></form>`);
+    document.getElementById('font-size-select').addEventListener('change', event => {
+      fontSize = event.target.value;
+      document.documentElement.dataset.fontSize = fontSize;
+      try { localStorage.setItem(FONT_SIZE_KEY, fontSize); } catch {}
+    });
     document.getElementById('profile-form').addEventListener('submit', event => {
       event.preventDefault();
       const values = Object.fromEntries(new FormData(event.target));
