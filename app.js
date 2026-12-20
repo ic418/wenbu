@@ -216,7 +216,7 @@
       const chips = [entry.weight !== undefined ? `⚖ ${weightText(entry.weight)} ${weightLabel()}` : '', entry.waist !== undefined ? `↔ ${Number(entry.waist).toFixed(1)} cm` : '', entry.water !== undefined ? `◉ ${entry.water} ml` : '', entry.steps !== undefined ? `⌁ ${Number(entry.steps).toLocaleString('zh-CN')} 步` : '', entry.meals?.length ? `🍽 ${entry.meals.length} 项饮食记录` : ''].filter(Boolean);
       return `<article class="record-day"><div class="record-date"><span>${dateLabel(entry.date)}</span><span>${entry.mood ? `${entry.mood} 心情` : ''}</span></div><div class="record-row">${chips.map(chip => `<span class="record-chip">${escapeHTML(chip)}</span>`).join('') || '<span style="font-size:0.625rem;color:var(--muted)">留下一点生活痕迹</span>'}</div>${entry.note ? `<div class="record-note">${escapeHTML(entry.note)}</div>` : ''}<div class="record-actions"><button class="tiny-action" data-action="edit-entry" data-date="${entry.date}">编辑</button><button class="tiny-action delete" data-action="delete-entry" data-date="${entry.date}">删除</button></div></article>`;
     }).join('') : emptyState('你的第一条记录还在等你', '记下一次称重、一杯水，或是一顿让你开心的饭。');
-    document.getElementById('screen').innerHTML = `<div class="app-main">${pageHeader('认真记下自己的生活', '选择日期补记也可以，每天的状态值得被温柔看见。')}<button class="primary-button" data-action="open-entry" data-section="体重" style="margin:0 0 9px">＋　添加一条记录</button><div class="button-row"><button type="button" class="secondary-button" data-action="export">导出历史数据</button><button type="button" class="secondary-button" data-action="import">导入历史数据</button></div><div class="field-note">使用「稳步」JSON 备份。同一天已有记录时，保留本机版本。</div>${entryCards}</div>`;
+    document.getElementById('screen').innerHTML = `<div class="app-main">${pageHeader('认真记下自己的生活', '选择日期补记也可以，每天的状态值得被温柔看见。')}<button class="primary-button" data-action="open-entry" data-section="体重" style="margin:0 0 9px">＋　添加一条记录</button><div class="button-row"><button type="button" class="secondary-button" data-action="export">导出历史数据</button><button type="button" class="secondary-button" data-action="import">导入历史数据</button><button type="button" class="secondary-button" data-action="paste-backup">粘贴 JSON</button></div><div class="field-note">使用「稳步」JSON 备份。同一天已有记录时，保留本机版本。</div>${entryCards}</div>`;
   }
 
   function renderInsights() {
@@ -413,6 +413,16 @@
     showToast('备份文件已导出');
   }
 
+  function pasteBackup() {
+    openModal('粘贴 JSON 导入', `<form id="paste-backup-form"><div class="form-field"><label for="backup-json">粘贴「稳步」导出的完整 JSON</label><textarea id="backup-json" rows="7" spellcheck="false" autocapitalize="off" required></textarea></div><p class="field-note">同一天已有记录时，保留本机版本。</p><button type="submit" class="primary-button">导入历史数据</button></form>`);
+    document.getElementById('paste-backup-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const content = document.getElementById('backup-json').value.trim();
+      if (!content) return showToast('请先粘贴 JSON 备份');
+      mergeBackup(content);
+    });
+  }
+
   async function importBackup(file) {
     if (!file) return;
     try {
@@ -444,7 +454,7 @@
       render();
       showToast(`恢复完成，合并了 ${added} 天的记录`);
     } catch {
-      showToast('这个备份文件无法读取');
+      showToast('无法读取备份，请检查 JSON 是否完整');
     }
   }
 
@@ -477,6 +487,7 @@
       }
     }
     if (action === 'export') exportBackup();
+    if (action === 'paste-backup') pasteBackup();
     if (action === 'import') {
       if (nativeBridge) nativeBridge.requestImport();
       else document.getElementById('import-file').click();
