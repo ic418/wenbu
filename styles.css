@@ -65,3 +65,36 @@
 :root[data-font-size="small"] { font-size: 87.5%; }
 :root[data-font-size="large"] { font-size: 112.5%; }
 :root[data-font-size="extraLarge"] { font-size: 125%; }
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --nav-height: 69px;
+  background: var(--bg);
+}
+
+.app-shell {
+  padding: var(--safe-top) var(--safe-right) calc(var(--nav-height) + 19px + var(--safe-bottom)) var(--safe-left);
+}
+
+.bottom-nav {
+  height: calc(var(--nav-height) + var(--safe-bottom));
+  padding: 3px max(15px, var(--safe-right)) calc(4px + var(--safe-bottom)) max(15px, var(--safe-left));
+}
+
+.modal-backdrop {
+  padding: max(28px, var(--safe-top)) var(--safe-right) 0 var(--safe-left);
+}
+
+.sheet { max-height: min(91dvh, calc(100dvh - max(28px, var(--safe-top)))); }
+
+@media (display-mode: standalone) {
+  :root .bottom-nav {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+
+  :root[data-theme="dark"] .bottom-nav { background: var(--bg); }
+}
