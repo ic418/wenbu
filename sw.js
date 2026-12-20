@@ -1,5 +1,5 @@
 // Bump this number on every release that changes the precached files.
-const CACHE_VERSION = 5;
+const CACHE_VERSION = 6;
 const CACHE_NAME = 'wenbu-shell-v' + CACHE_VERSION;
 const shell = ['./index.html', './styles.css', './app.js', './manifest.webmanifest', './icon.svg']
   .map(path => new URL(path, self.registration.scope).href);

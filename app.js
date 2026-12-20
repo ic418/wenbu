@@ -201,7 +201,7 @@
       const chips = [entry.weight !== undefined ? `⚖ ${Number(entry.weight).toFixed(1)} kg` : '', entry.waist !== undefined ? `↔ ${Number(entry.waist).toFixed(1)} cm` : '', entry.water !== undefined ? `◉ ${entry.water} ml` : '', entry.steps !== undefined ? `⌁ ${Number(entry.steps).toLocaleString('zh-CN')} 步` : '', entry.meals?.length ? `🍽 ${entry.meals.length} 项饮食记录` : ''].filter(Boolean);
       return `<article class="record-day"><div class="record-date"><span>${dateLabel(entry.date)}</span><span>${entry.mood ? `${entry.mood} 心情` : ''}</span></div><div class="record-row">${chips.map(chip => `<span class="record-chip">${escapeHTML(chip)}</span>`).join('') || '<span style="font-size:0.625rem;color:var(--muted)">留下一点生活痕迹</span>'}</div>${entry.note ? `<div class="record-note">${escapeHTML(entry.note)}</div>` : ''}<div class="record-actions"><button class="tiny-action" data-action="edit-entry" data-date="${entry.date}">编辑</button><button class="tiny-action delete" data-action="delete-entry" data-date="${entry.date}">删除</button></div></article>`;
     }).join('') : emptyState('你的第一条记录还在等你', '记下一次称重、一杯水，或是一顿让你开心的饭。');
-    document.getElementById('screen').innerHTML = `<div class="app-main">${pageHeader('认真记下自己的生活', '选择日期补记也可以，每天的状态值得被温柔看见。')}<button class="primary-button" data-action="open-entry" data-section="体重" style="margin:0 0 9px">＋　添加一条记录</button>${entryCards}</div>`;
+    document.getElementById('screen').innerHTML = `<div class="app-main">${pageHeader('认真记下自己的生活', '选择日期补记也可以，每天的状态值得被温柔看见。')}<button class="primary-button" data-action="open-entry" data-section="体重" style="margin:0 0 9px">＋　添加一条记录</button><div class="button-row"><button type="button" class="secondary-button" data-action="export">导出历史数据</button><button type="button" class="secondary-button" data-action="import">导入历史数据</button></div><div class="field-note">使用「稳步」JSON 备份。同一天已有记录时，保留本机版本。</div>${entryCards}</div>`;
   }
 
   function renderInsights() {
@@ -363,21 +363,25 @@
     link.href = URL.createObjectURL(blob);
     link.download = `稳步-记录备份-${today()}.json`;
     link.click();
-    URL.revokeObjectURL(link.href);
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
     showToast('备份文件已导出');
   }
 
   async function importBackup(file) {
     if (!file) return;
-    await mergeBackup(await file.text());
-    const input = document.getElementById('import-file');
-    if (input) input.value = '';
+    try {
+      mergeBackup(await file.text());
+    } catch {
+      showToast('无法读取备份文件，请重试');
+    } finally {
+      document.getElementById('import-file').value = '';
+    }
   }
 
   function mergeBackup(content) {
     try {
       const backup = JSON.parse(content);
-      if (backup.format !== 'wenbu-backup' || !backup.data || typeof backup.data.entries !== 'object' || Array.isArray(backup.data.entries)) throw new Error('format');
+      if (backup.format !== 'wenbu-backup' || !backup.data || !backup.data.entries || typeof backup.data.entries !== 'object' || Array.isArray(backup.data.entries)) throw new Error('format');
       const incoming = normalizeState(backup.data);
       const merged = { ...state, profile: state.profile || incoming.profile, entries: { ...state.entries }, habits: { ...state.habits } };
       let added = 0;
