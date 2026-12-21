@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  const APP_VERSION = '1.0.0';
   const STORAGE_KEY = 'wenbu.local.v1';
   const WEIGHT_UNIT_KEY = 'wenbu.weightUnit';
   let weightUnit = 'kg';
@@ -246,7 +247,7 @@
       ['开始体重', profile?.startWeight ? `${weightText(profile.startWeight)} ${weightLabel()}` : '待填写'],
       ['希望达到', profile?.targetWeight ? `${weightText(profile.targetWeight)} ${weightLabel()}` : '待填写'],
       ['个人饮水参考', profile?.waterGoal ? `${profile.waterGoal} ml / 天` : '1800 ml / 天'],
-    ].map(([label, value]) => `<div class="profile-row"><span>${label}</span><strong>${value}</strong></div>`).join('')}</div><button class="primary-button" data-action="open-profile">${profile ? '更新我的计划' : '设置个人计划'}</button><div class="section-head"><h2>本机记录与备份</h2></div><div class="surface-card profile-card"><div class="profile-row"><span>数据存储</span><strong>只在这台手机</strong></div><div class="profile-row"><span>跨设备转移</span><strong>手动备份文件</strong></div></div><div class="button-row"><button class="secondary-button" data-action="export">导出备份文件</button><button class="secondary-button" data-action="import">从备份恢复</button></div><div class="notice">升级后保留记录取决于在原设备、相同应用和相同数据空间内更新。卸载、清除应用数据或更换设备前，请先导出备份。恢复采用合并方式，日期相同的记录会保留手机上已有的版本。</div></div>`;
+    ].map(([label, value]) => `<div class="profile-row"><span>${label}</span><strong>${value}</strong></div>`).join('')}</div><button class="primary-button" data-action="open-profile">${profile ? '更新我的计划' : '设置个人计划'}</button><div class="section-head"><h2>本机记录与备份</h2></div><div class="surface-card profile-card"><div class="profile-row"><span>数据存储</span><strong>只在这台手机</strong></div><div class="profile-row"><span>跨设备转移</span><strong>手动备份文件</strong></div><div class="profile-row"><span>软件版本</span><strong>v${APP_VERSION}</strong></div></div><div class="button-row"><button class="secondary-button" data-action="export">导出备份文件</button><button class="secondary-button" data-action="import">从备份恢复</button></div><div class="notice">升级后保留记录取决于在原设备、相同应用和相同数据空间内更新。卸载、清除应用数据或更换设备前，请先导出备份。恢复采用合并方式，日期相同的记录会保留手机上已有的版本。</div></div>`;
   }
 
   function render() {
