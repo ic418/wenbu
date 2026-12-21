@@ -1,38 +1,58 @@
 # 稳步项目交接
 
-## 项目定位
+## 一句话定位
 
-「稳步」是本地优先的体重与生活习惯记录 PWA，部署链路为 GitHub `main` → Netlify。
+本地优先的体重与生活习惯记录 PWA。GitHub `main` 自动部署到 Netlify，站点根目录就是本目录。
 
-## 关键文件
+## 接手先看
 
-- `index.html`：页面入口、主题初始化、PWA 更新提示
-- `app.js`：记录、趋势图、单位／字号、JSON 导入导出
-- `styles.css`：界面样式、主题和 Android 安全区适配
-- `sw.js`：离线缓存和 Service Worker 更新
-- `manifest.webmanifest`：安装信息和应用范围
+- `index.html`：PWA 入口、主题初始化、安装更新提示和主导航
+- `app.js`：页面渲染、记录编辑、趋势计算、设置、JSON 备份和 Service Worker 注册
+- `styles.css`：全部界面样式、主题变量、Android 安全区布局
+- `sw.js`：预缓存、离线资源、等待更新和旧缓存清理
+- `manifest.webmanifest`：`start_url`、`scope`、安装图标和系统栏颜色
 
-## 数据安全
+## 数据契约
 
-- 记录键名是 `wenbu.local.v1`，不要修改、清空或迁移现有字段含义。
-- 备份格式是 `wenbu-backup` JSON。导入时同一天已有记录优先保留本机版本。
-- Service Worker 只能删除 `wenbu-shell-v*` 缓存，不能接触 localStorage、IndexedDB 或备份数据。
+- 主存储键：`wenbu.local.v1`
+- 当前数据结构：`{ version: 1, profile, entries, habits }`
+- 记录日期是 `YYYY-MM-DD`。不要改键名、字段含义、日期格式或清空本机数据。
+- 备份格式标识：`wenbu-backup`。导入采用合并策略，同日期本机记录优先。
+- 斤只是显示单位，数据仍按公斤保存。字号和主题是独立的本机偏好。
 
-## 更新发布
+## 更新机制
 
-1. 只修改用户明确要求的项目文件，避免加入 `稳步.zip`、临时文件或密钥。
-2. 运行 `node --check app.js`、`node --check sw.js` 和 `git diff --check`。
-3. 修改预缓存资源时递增 `sw.js` 的 `CACHE_VERSION`。
-4. 确认 `main` 和 `origin/main` 后，提交清晰的 commit message 并推送 `git push origin main`，禁止强制推送。
-5. 推送后等待 Netlify 部署，再用联网更新提示验证新版和离线记录。
+页面联网启动、重新获得焦点、恢复可见或恢复联网时检查 `./sw.js`，注册使用 `updateViaCache: 'none'`。新版 HTML、CSS、JS、manifest 和图标全部预缓存成功后才等待激活。用户点击更新提示后才发送 `ACTIVATE_UPDATE` 并刷新，填写表单时不打断。离线时使用当前完整缓存继续打开和记账。
+
+修改预缓存文件时必须递增 `sw.js` 的 `CACHE_VERSION`。只能清理 `wenbu-shell-v*`，不能删除任何用户数据。
+
+## 日常修改与发布
+
+```text
+node --check app.js
+node --check sw.js
+git diff --check
+git status --short --branch
+```
+
+确认只包含本次项目文件后，再执行：
+
+```text
+git add <本次文件>
+git commit -m "清晰描述修改"
+git push origin main
+```
+
+不要提交 `稳步.zip`、临时文件、个人配置或密钥，不要改 Netlify 地址、GitHub 远程地址、`main` 分支或使用强制推送。推送后等待 Netlify 部署，再联网打开应用点击更新提示，最后断网验证已有记录和新增记录。
 
 ## 当前状态
 
-- 当前软件版本：`v1.0.0`
-- 当前缓存版本：`v9`
+- 软件版本：`v1.0.0`，在右上角「我」设置弹窗显示
+- 缓存版本：`v9`
 - 主题：跟随系统、浅色、夜间、鼠尾草绿、暖沙色、柔和玫瑰、清透海蓝
-- 版本展示：右上角「我」设置弹窗
+- 入口：右上角「我」可设置字号、体重单位、个人计划和版本；「记录」页可导入、导出或粘贴 JSON
+- 当前发布分支：`main`，远程：`origin`
 
-## 交接要求
+## 每次更新必须同步
 
-每次软件更新都必须同步更新本文件的“当前状态”或相关说明，保持版本、缓存版本和已实现功能准确。交接报告保持简短，只记录会影响后续开发、测试和发布的事项。
+更新代码、功能、软件版本或缓存版本时，同步修订本文件的“当前状态”或相关流程。交接报告要短，但必须让下一位接手者能独立完成修改、检查、发布和数据安全验证。
