@@ -98,3 +98,9 @@
 
   :root[data-theme="dark"] .bottom-nav { background: var(--bg); }
 }
+:root[data-theme="sage"] { --bg:#edf3e8; --paper:#fbfdf8; --ink:#23382b; --muted:#718174; --line:#dbe7d7; --green:#c8e6a8; --green-dark:#527657; --shadow:0 12px 38px #3d68401a; }
+:root[data-theme="sand"] { --bg:#f5eee3; --paper:#fffaf2; --ink:#44372c; --muted:#8d7b6b; --line:#eadccd; --green:#e4d18a; --green-dark:#8b6d3d; --shadow:0 12px 38px #7656311a; }
+:root[data-theme="rose"] { --bg:#f7e9e9; --paper:#fff8f8; --ink:#4a3035; --muted:#967c82; --line:#efd5d9; --green:#e9b5bd; --green-dark:#9b5967; --shadow:0 12px 38px #8b48591a; }
+:root[data-theme="ocean"] { --bg:#e8f1f4; --paper:#f9fdff; --ink:#203741; --muted:#718b94; --line:#d2e3e8; --green:#a8d9d1; --green-dark:#427b7c; --shadow:0 12px 38px #356c7b1a; }
+[data-theme="sage"] .hero-card,[data-theme="sand"] .hero-card,[data-theme="rose"] .hero-card,[data-theme="ocean"] .hero-card { background:var(--ink); }
+[data-theme="sage"] .bottom-nav,[data-theme="sand"] .bottom-nav,[data-theme="rose"] .bottom-nav,[data-theme="ocean"] .bottom-nav { background:color-mix(in srgb, var(--paper) 92%, transparent); border-color:var(--line); }

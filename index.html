@@ -15,7 +15,7 @@
       let preference = 'system';
       try {
         const saved = localStorage.getItem(storageKey);
-        if (saved === 'light' || saved === 'dark') preference = saved;
+        if (['light', 'dark', 'sage', 'sand', 'rose', 'ocean'].includes(saved)) preference = saved;
       } catch {}
 
       function applyTheme() {
@@ -50,6 +50,10 @@
           <option value="system">跟随系统</option>
           <option value="light">浅色模式</option>
           <option value="dark">夜间模式</option>
+          <option value="sage">鼠尾草绿</option>
+          <option value="sand">暖沙色</option>
+          <option value="rose">柔和玫瑰</option>
+          <option value="ocean">清透海蓝</option>
         </select>
         <button class="icon-button avatar-button" data-action="open-profile" aria-label="个人设置">我</button>
       </div>
